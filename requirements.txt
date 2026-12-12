@@ -38,7 +38,7 @@ editorconfig==0.17.1
     #   jsbeautifier
 fastjsonschema==2.21.2
     # via validate-pyproject
-hadolint-py @ git+https://github.com/AleksaC/hadolint-py.git@6e7504451511eaeb62a3e7f14d63b0296cbf86eb
+hadolint-py @ git+https://github.com/AleksaC/hadolint-py.git@8a53051b5623bd74fe751b7865ed9407f4d59911
     # via measles (pyproject.toml)
 helicopyter==2026.39.3
     # via measles (pyproject.toml)
