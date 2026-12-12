@@ -61,6 +61,7 @@ simplest:
   appropriate punctuation; leave freestanding fragments unpunctuated. Use comma, colon, and
   semicolon frequently. Use parenthesis occasionally. Use em dash rarely, typeset as `--` two
   regular dashes or `&mdash;`.
+* Avoid referencing private repositories from public ones.
 * `git` well:
     - Avoid committing unrelated files by avoiding `git add -a`, `git add --all`, `git add .`, etc.
     - Keep prototypes, debug output, and similar files out of the worktree when practical:
