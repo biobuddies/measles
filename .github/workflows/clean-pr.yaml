@@ -1,14 +1,15 @@
 name: Clean PR description
 
 on: # yamllint disable-line rule:truthy
-    pull_request_target:
-        types: [opened, edited, reopened]
+    pull_request:
+        types: [opened, edited, reopened, synchronize]
 
 permissions:
     pull-requests: write
 
 jobs:
     clean:
+        if: github.event.pull_request.head.repo.full_name == github.repository
         runs-on: ubuntu-latest
         steps:
             - shell: bash
