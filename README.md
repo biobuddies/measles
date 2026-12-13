@@ -12,7 +12,8 @@ default_context:
         - gunicorn
 EOF
 mise use --global uv@latest
-uv tool run cookiecutter --config-file .cookiecutter.yaml --no-input --overwrite-if-exists https://github.com/biobuddies/measles.git
+uv tool run cookiecutter --config-file .cookiecutter.yaml --no-input --overwrite-if-exists \
+    https://github.com/biobuddies/measles.git
 mise trust --yes
 mise install
 mise pre-commit-all
@@ -77,7 +78,8 @@ the workflow, the next render drops that branch.
 
 ```mermaid
 flowchart TD
-    Context[" `mise set-environment` ($ENVI, $GIHA, $TABR)"] --> Check[" `mise pre-commit-all` (check)"]
+    Context[" `mise set-environment` ($ENVI, $GIHA, $TABR)"]
+    Context --> Check[" `mise pre-commit-all` (check)"]
     Context --> Test[" `mise test`"]
     Check -- "Generated diff" --> Retry["Commit and rerun"]
     Retry --> Context
@@ -97,14 +99,30 @@ flowchart TD
 
 ## Agent Sandboxes
 
-Set environment setup script to
+Always include Measles in multi-repository sessions.
+
+### Codex Cloud
 
 ```bash
-grep -qs 'setup\.bash' .claude/hooks/session-start.sh || measles/.config/setup.bash
+#!/usr/bin/env bash
+set -eu
+export UV_CACHE_DIR="$PWD/.cache/uv"
+export npm_config_cache="$PWD/.cache/npm"
+# Trust the Codex proxy CA even when startup has no SSL_CERT_FILE.
+export UV_SYSTEM_CERTS=true
+if [ -f .config/setup.bash ]; then
+    exec bash .config/setup.bash
+fi
+exec bash measles/.config/setup.bash
 ```
 
-This accommodates Claude Code on the web's different single and multiple repository startups.
-Always include measles in multiple repository sessions: they start in the parent directory,
-where only this script can run setup.
+In a multi-repo session, setup links `$HOME/code` to the workspace and `AGENTS.md` to
+`measles/AGENTS.md`.
 
-TODO re-test on Codex Cloud, probably leveraging `.codex/setup.sh`
+### Claude Code on the web
+
+```sh
+grep -qs 'setup\.bash' .claude/hooks/session-start.sh || bash measles/.config/setup.bash
+```
+
+The session start hook handles a single checkout. The fallback runs from the workspace root.
