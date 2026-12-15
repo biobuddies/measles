@@ -233,6 +233,7 @@ def test_new_repository_not_django(
     assert_yaml('env.TF_INPUT', 'false')
     steps = assert_yaml('jobs.build-deploy.steps')
     assert_yaml('jobs.build-deploy.needs', ['check', 'test'])
+    assert 'url' not in assert_yaml('jobs.build-deploy.environment')
     assert steps[3]['run'].startswith('mise release\n')
     assert steps[5] == {
         'env': {'ENVI': '${{ github.head_ref || github.ref_name }}'},
@@ -330,8 +331,15 @@ def test_new_repository_publishes_to_pypi(
     assert environment['name'] == '${{ github.head_ref || github.ref_name }}'
     tabr = getenv('GITHUB_HEAD_REF') or getenv('GITHUB_REF_NAME', '')
     assert_yaml('on.push.branches', [*([tabr] if tabr not in ('', 'main') else []), 'main'])
-    assert "github.ref_name == 'main' && 'biobuddi.es'" in environment['url']
-    assert "format('{0}.biobuddi.es'," in environment['url']
+    assert environment['url'] == 'https://${{ env.FQDN }}'
+    checkout = steps[0]
+    assert checkout['with'] == {
+        'fetch-depth': 0,
+        'ref': '${{ github.event.pull_request.head.sha || github.sha }}',
+        'submodules': True,
+    }
+    for job in ('check', 'tabularize', 'test'):
+        assert assert_yaml(f'jobs.{job}.steps')[0] == checkout
     assert steps[3] == {
         'env': {'GH_TOKEN': '${{ github.token }}'},
         'if': "github.event_name == 'push' && github.ref == 'refs/heads/main'",
@@ -342,7 +350,7 @@ def test_new_repository_publishes_to_pypi(
             'echo TABR=$tabr >> "$GITHUB_ENV"\n'
         ),
     }
-    assert steps[4]['run'] == 'mise build'
+    assert steps[4] == {'run': 'mise build'}
     assert steps[5] == {
         'env': {'ENVI': '${{ github.head_ref || github.ref_name }}'},
         'run': (

@@ -125,6 +125,11 @@ def test_cona_current_working_directory(
     assert measles.cona() == 'wriggle'
 
 
+def test_cona_fqdn(precise_environment: Callable[..., None]):
+    precise_environment(CONA='fqdn')
+    assert measles.cona() == 'fqdn'
+
+
 def test_cona_rejects_bad_characters(
     monkeypatch: MonkeyPatch, tmp_path: Path, precise_environment: Callable[..., None]
 ):

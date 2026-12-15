@@ -361,6 +361,11 @@ def test_fqdn(tmp_path: Path, tabr: str, domain: str, fqdn: str):
     env = {'MISE_TRUSTED_CONFIG_PATHS': str(tmp_path), 'PATH': path, 'TABR': tabr}
     output = check_output(['mise', 'fqdn'], cwd=tmp_path, env=env).decode().strip()
     assert output == fqdn
+    if domain and tabr:
+        env.update(GITHUB_REF_NAME='main', TABR='v2026.42.1')
+        assert check_output(['mise', 'fqdn'], cwd=tmp_path, env=env).decode().strip() == domain
+        env.update(GITHUB_HEAD_REF=tabr, GITHUB_REF_NAME='128/merge')
+        assert check_output(['mise', 'fqdn'], cwd=tmp_path, env=env).decode().strip() == fqdn
 
 
 # (5+ letter) line keepers
@@ -479,6 +484,14 @@ def test_deploy(tmp_path: Path, environment: str, calls: list[str]):
                 'python -m helicopyter --format_with=tofu wriggle',
                 'tofu -chdir=deploys/wriggle/terraform init',
                 'tofu  -chdir=deploys/wriggle/terraform validate',
+            ),
+        ),
+        (
+            ('fqdn',),
+            ('init', 'fqdn'),
+            (
+                'python -m helicopyter --format_with=tofu fqdn',
+                'tofu -chdir=deploys/fqdn/terraform init',
             ),
         ),
         (('speedrun', 'wriggle'), ('init', 'main'), None),

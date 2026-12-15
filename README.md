@@ -68,6 +68,10 @@ hash_jinja = {
   JavaScript And Markup (JAM) builds here, and start end-to-end tests that need a real hosted
   environment. Guard production-only steps with `[[ ${1-} == main ]]`.
 
+GitHub deployment links use the same `mise fqdn` result as the build. For branch `flan`,
+`example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
+`cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
+
 ## First GitHub Action Run
 
 Until `main` has `.github/workflows/act.yaml`, rendering adds `TABR` to its `push`
