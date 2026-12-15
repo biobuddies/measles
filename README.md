@@ -68,15 +68,9 @@ hash_jinja = {
   JavaScript And Markup (JAM) builds here, and start end-to-end tests that need a real hosted
   environment. Guard production-only steps with `[[ ${1-} == main ]]`.
 
-## Separate preview zone
-
-Set `preview_domain_name` in `.cookiecutter.yaml` under `default_context` to match the
-`jam()` argument, for example `app.example.net/docs/`. Both `mise fqdn` and the GitHub
-environment link use `app-branch.example.net/docs/` for previews. Main keeps `domain_name`.
-Omit the setting to keep previews in the production zone.
-
-Use a unique site label under a separate full Cloudflare zone with proxied wildcard DNS
-and Universal SSL. Configure the preview zone ID in Jam before switching links.
+GitHub deployment links use the same `mise fqdn` result as the build. Upgrade the pinned
+Helicopyter version together with the Worker routes when moving previews to branch paths.
+Keep links relative or use the deployment path as the base for assets.
 
 ## First GitHub Action Run
 

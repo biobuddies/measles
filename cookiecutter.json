@@ -9,7 +9,6 @@
     "languages": "Node,Python",
     "license": "",
     "// peer_checkouts": "Read from .cookiecutter.yaml by mise checkout",
-    "preview_domain_name": "",
     "publish_to_pypi": false,
     "// python_dependencies": "Read from .cookiecutter.yaml by measles.Measles to avoid prompt_choice_for_config weirdly interpreting the list of strings",
     "python_optional_dependencies": {},

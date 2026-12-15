@@ -68,9 +68,6 @@ mise flan ENVI $envi
 '''
 
 [tasks.fqdn]
-{%- if cookiecutter.domain_name %}
-# Synchronize with .github/workflows/act.yaml:89 environment.url.
-{%- endif %}
 run = '''
 #!/usr/bin/env bash
 set -o errexit -o nounset -o pipefail
@@ -79,13 +76,9 @@ fqdn=${FQDN:-}
 if [[ ! $fqdn ]]; then
     tabr=$(mise tabr)
     [[ $tabr ]] || exit 0
-    domain='{{ cookiecutter.domain_name }}'
-{%- if cookiecutter.preview_domain_name %}
-    [[ $tabr == main ]] || domain='{{ cookiecutter.preview_domain_name }}'
-{%- endif %}
     # tabularize skips mise install, so a restored cache leaves no .venv
     fqdn=$(uv tool run --constraints requirements.txt --from helicopyter \
-        python -m helicopyter fqdn "$domain" "$tabr")
+        python -m helicopyter fqdn '{{ cookiecutter.domain_name }}' $tabr)
 fi
 {%- endif %}
 label='[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?'

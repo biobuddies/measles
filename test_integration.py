@@ -330,8 +330,7 @@ def test_new_repository_publishes_to_pypi(
     assert environment['name'] == '${{ github.head_ref || github.ref_name }}'
     tabr = getenv('GITHUB_HEAD_REF') or getenv('GITHUB_REF_NAME', '')
     assert_yaml('on.push.branches', [*([tabr] if tabr not in ('', 'main') else []), 'main'])
-    assert "github.ref_name == 'main' && 'biobuddi.es'" in environment['url']
-    assert "format('{0}.biobuddi.es'," in environment['url']
+    assert environment['url'] == '${{ steps.deployment.outputs.url }}'
     assert steps[3] == {
         'env': {'GH_TOKEN': '${{ github.token }}'},
         'if': "github.event_name == 'push' && github.ref == 'refs/heads/main'",
@@ -342,7 +341,8 @@ def test_new_repository_publishes_to_pypi(
             'echo TABR=$tabr >> "$GITHUB_ENV"\n'
         ),
     }
-    assert steps[4]['run'] == 'mise build'
+    assert steps[4]['id'] == 'deployment'
+    assert steps[4]['run'] == 'echo "url=https://$FQDN" >> "$GITHUB_OUTPUT"\nmise build\n'
     assert steps[5] == {
         'env': {'ENVI': '${{ github.head_ref || github.ref_name }}'},
         'run': (
