@@ -481,6 +481,14 @@ def test_deploy(tmp_path: Path, environment: str, calls: list[str]):
                 'tofu  -chdir=deploys/wriggle/terraform validate',
             ),
         ),
+        (
+            ('fqdn',),
+            ('init', 'fqdn'),
+            (
+                'python -m helicopyter --format_with=tofu fqdn',
+                'tofu -chdir=deploys/fqdn/terraform init',
+            ),
+        ),
         (('speedrun', 'wriggle'), ('init', 'main'), None),
         (('wriggle',), ('init', 'default'), None),
         (('wriggle',), ('apply',), None),
