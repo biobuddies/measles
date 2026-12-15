@@ -64,8 +64,8 @@ simplest:
 * Avoid referencing private repositories from public ones.
 * Review autogeneration, autoformatting, and linting from `mise pre-commit-all`:
     - GitHub Actions will bubble up failures and differences
-    - Fold reasonable updates into current work; large changes may warrant a separate
-      preparatory commit and Pull Request
+    - Fold reasonable updates into current work; adding more than 99 lines may warrant a
+      separate preparatory commit and Pull Request
     - Respond proportionally to any nonsense from autoformatters, autogenerators, linters, and
       type checkers such as by adding `default.extend-identifiers` entry for typos,
       `directory/.gitignore`, or `# noqa: N123 terse reason`
