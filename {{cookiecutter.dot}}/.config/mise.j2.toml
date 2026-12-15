@@ -74,11 +74,12 @@ set -o errexit -o nounset -o pipefail
 fqdn=${FQDN:-}
 {%- if cookiecutter.domain_name %}
 if [[ ! $fqdn ]]; then
-    tabr=$(mise tabr)
-    [[ $tabr ]] || exit 0
+    # A release tag on HEAD must not change the deployment workspace.
+    envi=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-$(mise tabr)}}
+    [[ $envi ]] || exit 0
     # tabularize skips mise install, so a restored cache leaves no .venv
     fqdn=$(uv tool run --constraints requirements.txt --from helicopyter \
-        python -m helicopyter fqdn '{{ cookiecutter.domain_name }}' $tabr)
+        python -m helicopyter fqdn '{{ cookiecutter.domain_name }}' "$envi")
 fi
 {%- endif %}
 label='[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?'
