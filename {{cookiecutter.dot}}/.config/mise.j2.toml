@@ -358,10 +358,7 @@ run = ':'
 [tasks.retire]
 quiet = true
 env = { RETIRE_REPO = '{{ ORGN }}/{{ CONA }}', RETIRE_DOMAIN = '{{ cookiecutter.domain_name }}' }
-run = '''
-#!/usr/bin/env python
-{{ retire_script }}
-'''
+run = 'python -m helicopyter.retire "$@"'
 
 {% endif -%}
 [tasks.end-of-file-fixer]

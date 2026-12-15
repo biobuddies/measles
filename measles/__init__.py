@@ -174,7 +174,6 @@ class Measles(Extension):
             'TABR': tabr(),
             'classifiers': default_context.get('classifiers', []),
             'gitignore': gitignore,
-            'retire_script': Path(__file__).with_name('retire.py').read_text().rstrip(),
             'github_actions_env': (
                 dedent(match.group()).replace('github_actions_env:', 'env:', 1)
                 if github_actions_env
