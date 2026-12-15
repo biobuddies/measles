@@ -63,7 +63,7 @@ simplest:
   regular dashes or `&mdash;`.
 * Avoid referencing private repositories from public ones.
 * Review autogeneration, autoformatting, and linting from `mise pre-commit-all`:
-    - GitHub Actions will bubble up failures including diffs
+    - GitHub Actions will bubble up failures and differences
     - Fold reasonable updates into current work; large changes may warrant a separate
       preparatory commit and Pull Request
     - Respond proportionally to any nonsense from autoformatters, autogenerators, linters, and
