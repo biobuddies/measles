@@ -1,5 +1,6 @@
+#% set retire = cookiecutter.domain_name and 'terraform' in cookiecutter.languages.lower().split(',') %#
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    group: ${{ github.workflow }}-${{ #{ "github.event.schedule || inputs.retire || " if retire else "" }#github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
@@ -23,6 +24,9 @@ permissions:
 jobs:
     # Root jobs
     check:
+        #% if retire %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         permissions:
             actions: write
             contents: write
@@ -75,6 +79,9 @@ jobs:
                   # shellcheck disable=SC2086 # Branch checked by mise check-branch.
                   gh workflow run act.yaml --ref $GITHUB_HEAD_REF
     tabularize:
+        #% if retire %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         runs-on: ubuntu-latest
         steps:
             - *checkout
@@ -86,6 +93,9 @@ jobs:
             - run: mise set-environment
             - run: mise tabularize
     test:
+        #% if retire %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         runs-on: ubuntu-latest
         steps:
             - *checkout
@@ -97,8 +107,59 @@ jobs:
             - run: mise checkout
             - run: mise test
 
+    #% if retire %#
+    discover:
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
+        permissions:
+            contents: read
+            deployments: read
+            pull-requests: read
+        runs-on: ubuntu-latest
+        outputs:
+            workspaces: ${{ steps.list.outputs.workspaces }}
+        steps:
+            - *checkout
+            - &mise
+              uses: jdx/mise-action@v4
+              with:
+                  experimental: true
+                  log_level: error
+            - id: list
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  workspaces=$(mise retire --list)
+                  echo "workspaces=$workspaces" >> "$GITHUB_OUTPUT"
+    retire:
+        needs: discover
+        if: needs.discover.outputs.workspaces != '[]'
+        strategy:
+            fail-fast: false
+            matrix:
+                workspace: ${{ fromJSON(needs.discover.outputs.workspaces) }}
+        concurrency: deploy-${{ matrix.workspace }}
+        permissions:
+            contents: read
+            deployments: write
+            pull-requests: read
+        runs-on: ubuntu-latest
+        steps:
+            - *checkout
+            - *mise
+            - env:
+                  GH_TOKEN: ${{ github.token }}
+                  WORKSPACE: ${{ matrix.workspace }}
+                  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+              run: |
+                  args=(--workspace "$WORKSPACE")
+                  if [[ $DRY_RUN == true ]]; then args+=(--dry-run); fi
+                  mise retire "${args[@]}"
+    #% endif %#
     # Leaf jobs
     build-deploy:
+        #% if retire %#
+        concurrency: deploy-${{ github.head_ref || github.ref_name }}
+        #% endif %#
         needs: [check, test]
         if: needs.check.outputs.committed != 'true'
         permissions:
@@ -152,5 +213,18 @@ on: # yamllint disable-line rule:truthy
             #% endif %#
             - main
     workflow_dispatch:
+        #% if retire %#
+        inputs:
+            retire:
+                description: Retire stale previews instead of building
+                type: boolean
+                default: false
+            dry_run:
+                description: Only plan preview retirement
+                type: boolean
+                default: true
+    schedule:
+        - cron: '17 4 * * *'
+    #% endif %#
 
 run-name: Acting on behalf of ${{ github.actor }}

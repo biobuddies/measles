@@ -354,6 +354,16 @@ mise tapply "$@"
 run = ':'
 {%- endif %}
 
+{% if terraform and cookiecutter.domain_name -%}
+[tasks.retire]
+quiet = true
+env = { RETIRE_REPO = '{{ ORGN }}/{{ CONA }}', RETIRE_DOMAIN = '{{ cookiecutter.domain_name }}' }
+run = '''
+#!/usr/bin/env python
+{{ retire_script }}
+'''
+
+{% endif -%}
 [tasks.end-of-file-fixer]
 run = 'mise run-on-sources end-of-file-fixer . "$@"'
 

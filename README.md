@@ -72,6 +72,27 @@ GitHub deployment links use the same `mise fqdn` result as the build. For branch
 `example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
 `cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
 
+## Retiring Jam previews
+
+Terraform projects with `domain_name` automatically run `mise retire` on main every day at
+04:17 UTC. The task expects a Jam deployment under `deploys/<repository>/terraform`.
+Try `mise retire --dry-run` before merging. Manual runs of act with `retire` selected default
+to a dry run. The runner needs the same backend and Cloudflare credentials as deploy.
+
+- `mise retire --list` lists workspaces whose latest GitHub Actions deployment is at least seven
+  days old and matches a same-repository PR head. An open PR qualifies if the branch still points
+  to that commit. A closed PR qualifies once its branch is gone. Skip tags and protected branches.
+- `mise retire --dry-run --workspace flan` checks the destroy plan for one preview.
+- `mise retire` runs from a clean checkout of current main. It rechecks eligibility before applying
+  each saved plan, deletes the empty workspace and marks the latest deployment inactive.
+
+A new deployment restarts the seven-day clock. To restore an open PR's preview, rerun its deploy
+job or push a commit. Retirement leaves the branch and PR intact.
+
+Plans can delete only the preview's Worker, its workers.dev setting and its exact route.
+Shared DNS, tunnels, storage and other managed resources stop retirement for review.
+Existing certificate transparency entries remain public.
+
 ## First GitHub Action Run
 
 Until `main` has `.github/workflows/act.yaml`, rendering adds `TABR` to its `push`
