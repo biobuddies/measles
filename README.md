@@ -69,8 +69,8 @@ hash_jinja = {
   environment. Guard production-only steps with `[[ ${1-} == main ]]`.
 
 GitHub deployment links use the same `mise fqdn` result as the build. For branch `flan`,
-`example.com/docs/` becomes `flan.example.com/docs/` and `app.example.com/` becomes
-`app-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
+`example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
+`cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
 
 ## First GitHub Action Run
 
