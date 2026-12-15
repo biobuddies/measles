@@ -68,9 +68,9 @@ hash_jinja = {
   JavaScript And Markup (JAM) builds here, and start end-to-end tests that need a real hosted
   environment. Guard production-only steps with `[[ ${1-} == main ]]`.
 
-GitHub deployment links use the same `mise fqdn` result as the build. Upgrade the pinned
-Helicopyter version together with the Worker routes when moving previews to branch paths.
-Keep links relative or use the deployment path as the base for assets.
+GitHub deployment links use the same `mise fqdn` result as the build. For branch `flan`,
+`example.com/docs/` becomes `flan.example.com/docs/` and `app.example.com/` becomes
+`app-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
 
 ## First GitHub Action Run
 
