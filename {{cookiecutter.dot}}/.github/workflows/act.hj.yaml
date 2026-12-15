@@ -120,16 +120,18 @@ jobs:
         environment:
             name: ${{ github.head_ref || github.ref_name }}
             #% if cookiecutter.domain_name %#
-            #% set parts = cookiecutter.domain_name.split('.', 1) %#
+            #% set main = cookiecutter.domain_name.split('//')[-1].split('@')[-1] %#
+            #% set preview = cookiecutter.preview_domain_name or main %#
+            #% set parts = preview.split('.', 1) %#
             # Synchronize with .config/mise.toml:50 tasks.fqdn.
             url: >-
                 https://${{ github.ref_name == 'main'
-                && '#{ cookiecutter.domain_name }#'
+                && '#{ main }#'
                 #% if parts | length > 1 and '.' in parts[1].split('/')[0] %#
                 || format('{0}-{1}.#{ parts[1] }#', '#{ parts[0] }#',
                 github.head_ref || github.ref_name) }}
                 #% else %#
-                || format('{0}.#{ cookiecutter.domain_name }#',
+                || format('{0}.#{ preview }#',
                 github.head_ref || github.ref_name) }}
                 #% endif %#
             #% endif %#

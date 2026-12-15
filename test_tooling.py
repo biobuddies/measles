@@ -326,6 +326,8 @@ def test_cookiecutter(case: tuple[str, dict[str, str], str, list[str], str]):
 @mark.parametrize(
     ('tabr', 'domain', 'fqdn'),
     (
+        ('main', 'cov.ing|app.example.net/', 'cov.ing'),
+        ('my-feature', 'cov.ing|app.example.net/docs/', 'app-my-feature.example.net/docs/'),
         ('main', '', ''),
         ('', 'cov.ing', ''),
         ('main', 'cov.ing', 'cov.ing'),
@@ -346,7 +348,10 @@ def test_fqdn(tmp_path: Path, tabr: str, domain: str, fqdn: str):
         .split('[tasks.giha]')[0]
     )
     environment = Environment(autoescape=False)  # noqa: S701 shell task template
-    fqdn_task = environment.from_string(template).render(cookiecutter={'domain_name': domain})
+    main, _, preview = domain.partition('|')
+    fqdn_task = environment.from_string(template).render(
+        cookiecutter={'domain_name': main, 'preview_domain_name': preview}
+    )
     (tmp_path / '.config').mkdir()
     (tmp_path / '.config' / 'mise.toml').write_text(
         f"""[tasks.tabr]\nrun = 'echo $TABR'\n\n[tasks.fqdn]\n{fqdn_task}\n"""
@@ -867,3 +872,17 @@ def test_end_of_file_fixer():
         assert test_path.read_text() == 's/old/new/\n'
     finally:
         test_path.unlink(missing_ok=True)
+
+
+def test_preview_environment_url():
+    template = Path(__file__).parent / '{{cookiecutter.dot}}/.github/workflows/act.hj.yaml'
+    environment = Environment(autoescape=False, **measles.hash_jinja)  # noqa: S701 workflow
+    workflow = environment.from_string(template.read_text()).render(
+        cookiecutter={
+            'domain_name': 'staff@admin.example.org/',
+            'languages': 'Terraform',
+            'preview_domain_name': 'app.example.net/docs/',
+        }
+    )
+    assert "&& 'admin.example.org/'" in workflow
+    assert "format('{0}-{1}.example.net/docs/', 'app'," in workflow
