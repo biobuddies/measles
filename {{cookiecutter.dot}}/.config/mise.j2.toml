@@ -357,7 +357,7 @@ run = ':'
 {% if terraform and cookiecutter.domain_name -%}
 [tasks.retire]
 quiet = true
-env = { RETIRE_REPO = '{{ ORGN }}/{{ CONA }}', RETIRE_DOMAIN = '{{ cookiecutter.domain_name }}' }
+env = { CONA = '{{ CONA }}', ORGN = '{{ ORGN }}', RETIRE_DOMAIN = '{{ cookiecutter.domain_name }}' }
 run = 'python -m helicopyter.retire "$@"'
 
 {% endif -%}

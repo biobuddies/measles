@@ -27,6 +27,6 @@ def test_retire_task():
     config = template.render(cookiecutter=context, ORGN='org', CONA='cona')
     task = loads(config)['tasks']['retire']
     assert task['run'] == 'python -m helicopyter.retire "$@"'
-    assert task['env'] == {'RETIRE_REPO': 'org/cona', 'RETIRE_DOMAIN': 'cona.example.com/'}
+    assert task['env'] == {'CONA': 'cona', 'ORGN': 'org', 'RETIRE_DOMAIN': 'cona.example.com/'}
     for override in ({'domain_name': ''}, {'languages': 'Python'}):
         assert '[tasks.retire]' not in template.render(cookiecutter={**context, **override})
