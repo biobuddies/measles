@@ -15,7 +15,8 @@ def test_retire_workflow():
         assert 'schedule:' not in template.render(cookiecutter={**context, **override})
     workflow = template.render(cookiecutter=context)
     assert 'schedule:' in workflow
-    assert 'mise retire --list' in workflow
+    assert 'workspace list -no-color' in workflow
+    assert 'mise retire "${args[@]}"' in workflow
     assert workflow.count('concurrency: deploy-') == 2
 
 

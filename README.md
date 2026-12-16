@@ -79,9 +79,11 @@ Terraform projects with `domain_name` automatically run `mise retire` on main ev
 Try `mise retire --dry-run` before merging. Manual runs of act with `retire` selected default
 to a dry run. The runner needs the same backend and Cloudflare credentials as deploy.
 
-- `mise retire --list` lists workspaces whose latest GitHub Actions deployment is at least seven
-  days old and matches a same-repository PR head. An open PR qualifies if the branch still points
-  to that commit. A closed PR qualifies once its branch is gone. Skip tags and protected branches.
+Use `tofu workspace list` in the Terraform directory to see all workspaces. Retirement requires
+a GitHub Actions deployment at least seven days old that matches a same-repository PR head.
+An open PR qualifies if the branch still points to that commit. A closed PR qualifies once its
+branch is gone. Tags and protected branches are skipped.
+
 - `mise retire --dry-run --workspace flan` checks the destroy plan for one preview.
 - `mise retire` runs from a clean checkout of current main. It rechecks eligibility before applying
   each saved plan, deletes the empty workspace and marks the latest deployment inactive.

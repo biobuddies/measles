@@ -110,10 +110,6 @@ jobs:
     #% if retire %#
     discover:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
-        permissions:
-            contents: read
-            deployments: read
-            pull-requests: read
         runs-on: ubuntu-latest
         outputs:
             workspaces: ${{ steps.list.outputs.workspaces }}
@@ -126,9 +122,15 @@ jobs:
                   log_level: error
             - id: list
               env:
-                  GH_TOKEN: ${{ github.token }}
+                  TF_WORKSPACE: default
               run: |
-                  workspaces=$(mise retire --list)
+                  cona=$(mise cona)
+                  mise tinit "$cona" -input=false
+                  workspaces=$(
+                      tofu -chdir="deploys/$cona/terraform" workspace list -no-color |
+                          jq -Rsc '[splits("\n") | scan("^[* ]+([a-z0-9][a-z0-9-]{0,62})$") | .[0]]
+                              - ["default", "main", "prod", "production", "staging"]'
+                  )
                   echo "workspaces=$workspaces" >> "$GITHUB_OUTPUT"
     retire:
         needs: discover
