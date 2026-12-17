@@ -1,13 +1,13 @@
-#% set retire = cookiecutter.domain_name and 'terraform' in cookiecutter.languages.lower().split(',') %#
+#% set terraform = 'terraform' in cookiecutter.languages.lower().split(',') %#
 concurrency:
-    group: ${{ github.workflow }}-${{ #{ "github.event.schedule || inputs.retire || " if retire else "" }#github.ref }}
+    group: ${{ github.workflow }}-${{ #{ "github.event.schedule || inputs.retire || " if terraform else "" }#github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
     run:
         shell: bash --noprofile --norc -o errexit -o nounset -o pipefail -o xtrace {0}
 #% set env = github_actions_env or 'env:\n' %#
-#% if 'terraform' in cookiecutter.languages.lower().split(',') %#
+#% if terraform %#
 #% if 'TENV_GITHUB_TOKEN' not in env %#
 #% set env = env.rstrip('\n') + '\n    TENV_GITHUB_TOKEN: ${{ github.token }}\n' %#
 #% endif %#
@@ -24,7 +24,7 @@ permissions:
 jobs:
     # Root jobs
     check:
-        #% if retire %#
+        #% if terraform %#
         if: github.event_name != 'schedule' && !inputs.retire
         #% endif %#
         permissions:
@@ -79,7 +79,7 @@ jobs:
                   # shellcheck disable=SC2086 # Branch checked by mise check-branch.
                   gh workflow run act.yaml --ref $GITHUB_HEAD_REF
     tabularize:
-        #% if retire %#
+        #% if terraform %#
         if: github.event_name != 'schedule' && !inputs.retire
         #% endif %#
         runs-on: ubuntu-latest
@@ -93,7 +93,7 @@ jobs:
             - run: mise set-environment
             - run: mise tabularize
     test:
-        #% if retire %#
+        #% if terraform %#
         if: github.event_name != 'schedule' && !inputs.retire
         #% endif %#
         runs-on: ubuntu-latest
@@ -107,7 +107,7 @@ jobs:
             - run: mise checkout
             - run: mise test
 
-    #% if retire %#
+    #% if terraform %#
     discover:
         if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
         runs-on: ubuntu-latest
@@ -155,14 +155,14 @@ jobs:
     #% endif %#
     # Leaf jobs
     build-deploy:
-        #% if retire %#
+        #% if terraform %#
         concurrency: deploy-${{ github.head_ref || github.ref_name }}
         #% endif %#
         needs: [check, test]
         if: needs.check.outputs.committed != 'true'
         permissions:
             contents: write
-            #% if 'terraform' in cookiecutter.languages.lower().split(',') %#
+            #% if terraform %#
             pull-requests: write
             #% endif %#
             #% if cookiecutter.publish_to_pypi %#
@@ -211,7 +211,7 @@ on: # yamllint disable-line rule:truthy
             #% endif %#
             - main
     workflow_dispatch:
-        #% if retire %#
+        #% if terraform %#
         inputs:
             retire:
                 description: Retire stale previews instead of building

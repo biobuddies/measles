@@ -166,10 +166,17 @@ class Measles(Extension):
             ],
         )
         github_actions_env = default_context.pop('github_actions_env', {})
+        codename = cona()
+        dependencies = set(default_context.get('python_dependencies', []))
+        if (
+            default_context.get('domain_name')
+            or 'terraform' in str(default_context.get('languages', '')).lower().split(',')
+        ) and codename != 'helicopyter':
+            dependencies.add('helicopyter')
 
         # pyrefly: ignore[no-matching-overload,unsupported-operation]
         environment.globals.update({
-            'CONA': cona(),
+            'CONA': codename,
             'ORGN': orgn(),
             'TABR': tabr(),
             'classifiers': default_context.get('classifiers', []),
@@ -182,10 +189,7 @@ class Measles(Extension):
                 )
                 else ''
             ),
-            'python_dependencies': sorted({
-                *default_context.get('python_dependencies', []),
-                *(['helicopyter'] if default_context.get('domain_name') else []),
-            }),
+            'python_dependencies': sorted(dependencies),
             'node_dependencies': default_context['node_dependencies'],
             'node_dev_dependencies': default_context['node_dev_dependencies'],
             'python_optional_dependencies': default_context['python_optional_dependencies'],

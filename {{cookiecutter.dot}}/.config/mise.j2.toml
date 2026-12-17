@@ -355,10 +355,10 @@ mise tapply "$@"
 run = ':'
 {%- endif %}
 
-{% if terraform and cookiecutter.domain_name -%}
+{% if terraform -%}
 [tasks.retire]
 quiet = true
-env = { CONA = '{{ CONA }}', ORGN = '{{ ORGN }}', RETIRE_DOMAIN = '{{ cookiecutter.domain_name }}' }
+env = { CONA = '{{ CONA }}', ORGN = '{{ ORGN }}', UQDN = '{{ cookiecutter.domain_name }}' }
 run = 'python -m helicopyter.retire "$@"'
 
 {% endif -%}

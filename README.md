@@ -72,10 +72,10 @@ GitHub deployment links use the same `mise fqdn` result as the build. For branch
 `example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
 `cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
 
-## Retiring JAM previews
+## Retiring previews
 
-Terraform projects with `domain_name` automatically run `mise retire` on main every day at
-04:17 UTC. The task expects a JAM deployment under `deploys/<repository>/terraform`.
+Terraform projects run `mise retire` on main every day at 04:17 UTC, including projects
+without a public domain. The task uses `deploys/<repository>/terraform`.
 Try `mise retire --dry-run` before merging. Manual runs of act with `retire` selected default
 to a dry run. The runner needs the same backend and Cloudflare credentials as deploy.
 
@@ -93,6 +93,7 @@ A new deployment restarts the seven-day clock. To restore an open PR's preview, 
 job or push a commit. Retirement leaves the branch and PR intact.
 
 Plans can delete only the preview's Worker, its workers.dev setting and its exact route.
+A Worker can retire without a route. Verifying a JAM route requires `domain_name` (`UQDN`).
 Shared DNS, tunnels, storage and other managed resources stop retirement for review.
 Existing certificate transparency entries remain public.
 
