@@ -496,12 +496,12 @@ def test_deploy(tmp_path: Path, environment: str, calls: list[str]):
         ),
         (
             ('wriggle',),
-            ('show', 'wriggle', 'flan', '-json', 'retire.tfplan'),
+            ('show', 'wriggle', 'toolbump', '-json', 'retire.tfplan'),
             (
                 'python -m helicopyter --format_with=tofu wriggle',
                 'tofu -chdir=deploys/wriggle/terraform init',
-                'tofu -chdir=deploys/wriggle/terraform workspace select -or-create flan',
-                'tofu flan -chdir=deploys/wriggle/terraform show -json retire.tfplan',
+                'tofu -chdir=deploys/wriggle/terraform workspace select -or-create toolbump',
+                'tofu toolbump -chdir=deploys/wriggle/terraform show -json retire.tfplan',
             ),
         ),
         (('speedrun', 'wriggle'), ('init', 'main'), None),
