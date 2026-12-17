@@ -68,9 +68,35 @@ hash_jinja = {
   JavaScript And Markup (JAM) builds here, and start end-to-end tests that need a real hosted
   environment. Guard production-only steps with `[[ ${1-} == main ]]`.
 
-GitHub deployment links use the same `mise fqdn` result as the build. For branch `flan`,
-`example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
-`cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
+GitHub deployment links use the same `mise fqdn` result as the build. For branch `toolbump`,
+`example.com/docs/` becomes `toolbump.example.com/docs/` and `cona.example.com/` becomes
+`cona-toolbump.example.com/`. Both fit the zone's Universal SSL wildcard.
+
+## Retiring previews
+
+Terraform projects run `mise retire` on main every day at 04:17 UTC, including projects
+without a public domain. The task uses `deploys/<repository>/terraform`.
+Manual runs of act with `retire` selected default to a dry run.
+The runner needs the same backend and Cloudflare credentials as deploy.
+
+Use `mise tact workspace "$(mise cona)" main list` to see all workspaces.
+Retirement requires a GitHub Actions deployment at least seven days old that matches a
+same-repository PR head.
+An open PR qualifies if the branch still points to that commit. A closed PR qualifies once its
+branch is gone. Tags and protected branches are skipped.
+
+Python discovers workspaces through `mise tact`. Run `mise retire --dry-run` to check plans
+for all eligible previews without applying them. Run `mise retire` from a clean checkout of
+current main to recheck eligibility, apply each saved plan, delete the empty workspace and
+mark the latest deployment inactive.
+
+A new deployment restarts the seven-day clock. To restore an open PR's preview, rerun its deploy
+job or push a commit. Retirement leaves the branch and PR intact.
+
+Plans can delete only the preview's Worker, its workers.dev setting and its exact route.
+A Worker can retire without a route. Verifying a JAM route requires `domain_name` (`UQDN`).
+Shared DNS, tunnels, storage and other managed resources stop retirement for review.
+Existing certificate transparency entries remain public.
 
 ## First GitHub Action Run
 

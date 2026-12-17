@@ -1,12 +1,13 @@
+#% set terraform = 'terraform' in cookiecutter.languages.lower().split(',') %#
 concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
+    group: ${{ github.workflow }}-${{ #{ "github.event.schedule || inputs.retire || " if terraform else "" }#github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 defaults:
     run:
         shell: bash --noprofile --norc -o errexit -o nounset -o pipefail -o xtrace {0}
 #% set env = github_actions_env or 'env:\n' %#
-#% if 'terraform' in cookiecutter.languages.lower().split(',') %#
+#% if terraform %#
 #% if 'TENV_GITHUB_TOKEN' not in env %#
 #% set env = env.rstrip('\n') + '\n    TENV_GITHUB_TOKEN: ${{ github.token }}\n' %#
 #% endif %#
@@ -23,6 +24,9 @@ permissions:
 jobs:
     # Root jobs
     check:
+        #% if terraform %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         permissions:
             actions: write
             contents: write
@@ -75,6 +79,9 @@ jobs:
                   # shellcheck disable=SC2086 # Branch checked by mise check-branch.
                   gh workflow run act.yaml --ref $GITHUB_HEAD_REF
     tabularize:
+        #% if terraform %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         runs-on: ubuntu-latest
         steps:
             - *checkout
@@ -86,6 +93,9 @@ jobs:
             - run: mise set-environment
             - run: mise tabularize
     test:
+        #% if terraform %#
+        if: github.event_name != 'schedule' && !inputs.retire
+        #% endif %#
         runs-on: ubuntu-latest
         steps:
             - *checkout
@@ -97,13 +107,32 @@ jobs:
             - run: mise checkout
             - run: mise test
 
+    #% if terraform %#
+    retire:
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
+        concurrency: retire
+        permissions:
+            contents: read
+            deployments: write
+            pull-requests: read
+        runs-on: ubuntu-latest
+        steps:
+            - *checkout
+            - uses: jdx/mise-action@v4
+              with:
+                  experimental: true
+                  log_level: error
+            - env:
+                  GH_TOKEN: ${{ github.token }}
+              run: mise retire ${{ inputs.dry_run && '--dry-run' || '' }}
+    #% endif %#
     # Leaf jobs
     build-deploy:
         needs: [check, test]
         if: needs.check.outputs.committed != 'true'
         permissions:
             contents: write
-            #% if 'terraform' in cookiecutter.languages.lower().split(',') %#
+            #% if terraform %#
             pull-requests: write
             #% endif %#
             #% if cookiecutter.publish_to_pypi %#
@@ -152,5 +181,18 @@ on: # yamllint disable-line rule:truthy
             #% endif %#
             - main
     workflow_dispatch:
+        #% if terraform %#
+        inputs:
+            retire:
+                description: Retire stale previews instead of building
+                type: boolean
+                default: false
+            dry_run:
+                description: Only plan preview retirement
+                type: boolean
+                default: true
+    schedule:
+        - cron: '17 4 * * *'
+    #% endif %#
 
 run-name: Acting on behalf of ${{ github.actor }}
