@@ -122,7 +122,7 @@ jobs:
                   log_level: error
             - id: list
               env:
-                  TF_WORKSPACE: default
+                  TF_WORKSPACE: main
               run: |
                   cona=$(mise cona)
                   mise tinit "$cona" -input=false

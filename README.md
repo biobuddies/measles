@@ -72,15 +72,16 @@ GitHub deployment links use the same `mise fqdn` result as the build. For branch
 `example.com/docs/` becomes `flan.example.com/docs/` and `cona.example.com/` becomes
 `cona-flan.example.com/`. Both fit the zone's Universal SSL wildcard.
 
-## Retiring Jam previews
+## Retiring JAM previews
 
 Terraform projects with `domain_name` automatically run `mise retire` on main every day at
-04:17 UTC. The task expects a Jam deployment under `deploys/<repository>/terraform`.
+04:17 UTC. The task expects a JAM deployment under `deploys/<repository>/terraform`.
 Try `mise retire --dry-run` before merging. Manual runs of act with `retire` selected default
 to a dry run. The runner needs the same backend and Cloudflare credentials as deploy.
 
-Use `tofu workspace list` in the Terraform directory to see all workspaces. Retirement requires
-a GitHub Actions deployment at least seven days old that matches a same-repository PR head.
+Use `TF_WORKSPACE=main tofu workspace list` in the Terraform directory to see all workspaces.
+Retirement requires a GitHub Actions deployment at least seven days old that matches a
+same-repository PR head.
 An open PR qualifies if the branch still points to that commit. A closed PR qualifies once its
 branch is gone. Tags and protected branches are skipped.
 
