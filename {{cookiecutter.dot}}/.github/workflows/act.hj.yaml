@@ -108,34 +108,9 @@ jobs:
             - run: mise test
 
     #% if terraform %#
-    discover:
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
-        runs-on: ubuntu-latest
-        outputs:
-            workspaces: ${{ steps.list.outputs.workspaces }}
-        steps:
-            - *checkout
-            - &mise
-              uses: jdx/mise-action@v4
-              with:
-                  experimental: true
-                  log_level: error
-            - id: list
-              run: |
-                  workspaces=$(
-                      mise tact workspace "$(mise cona)" main list -no-color |
-                          jq -Rsc '[splits("\n") | scan("^[* ]+([a-z0-9][a-z0-9-]{0,62})$") | .[0]]
-                              - ["default", "main", "prod", "production", "staging"]'
-                  )
-                  echo "workspaces=$workspaces" >> "$GITHUB_OUTPUT"
     retire:
-        needs: discover
-        if: needs.discover.outputs.workspaces != '[]'
-        strategy:
-            fail-fast: false
-            matrix:
-                workspace: ${{ fromJSON(needs.discover.outputs.workspaces) }}
-        concurrency: deploy-${{ matrix.workspace }}
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.retire)
+        concurrency: retire
         permissions:
             contents: read
             deployments: write
@@ -143,21 +118,16 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - *checkout
-            - *mise
+            - uses: jdx/mise-action@v4
+              with:
+                  experimental: true
+                  log_level: error
             - env:
                   GH_TOKEN: ${{ github.token }}
-                  WORKSPACE: ${{ matrix.workspace }}
-                  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-              run: |
-                  args=(--workspace "$WORKSPACE")
-                  if [[ $DRY_RUN == true ]]; then args+=(--dry-run); fi
-                  mise retire "${args[@]}"
+              run: mise retire ${{ inputs.dry_run && '--dry-run' || '' }}
     #% endif %#
     # Leaf jobs
     build-deploy:
-        #% if terraform %#
-        concurrency: deploy-${{ github.head_ref || github.ref_name }}
-        #% endif %#
         needs: [check, test]
         if: needs.check.outputs.committed != 'true'
         permissions:

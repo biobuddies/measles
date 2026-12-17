@@ -16,9 +16,9 @@ def test_retire_workflow(domain: str):
     assert 'schedule:' not in template.render(cookiecutter={**context, 'languages': 'Python'})
     workflow = template.render(cookiecutter=context)
     assert 'schedule:' in workflow
-    assert 'mise tact workspace "$(mise cona)" main list -no-color' in workflow
-    assert 'mise retire "${args[@]}"' in workflow
-    assert workflow.count('concurrency: deploy-') == 2
+    assert 'discover:' not in workflow
+    assert 'matrix:' not in workflow
+    assert "mise retire ${{ inputs.dry_run && '--dry-run' || '' }}" in workflow
 
 
 @mark.parametrize('domain', ('', 'cona.example.com/docs/'))
