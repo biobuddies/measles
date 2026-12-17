@@ -121,13 +121,9 @@ jobs:
                   experimental: true
                   log_level: error
             - id: list
-              env:
-                  TF_WORKSPACE: main
               run: |
-                  cona=$(mise cona)
-                  mise tinit "$cona" -input=false
                   workspaces=$(
-                      tofu -chdir="deploys/$cona/terraform" workspace list -no-color |
+                      mise tact workspace "$(mise cona)" main list -no-color |
                           jq -Rsc '[splits("\n") | scan("^[* ]+([a-z0-9][a-z0-9-]{0,62})$") | .[0]]
                               - ["default", "main", "prod", "production", "staging"]'
                   )

@@ -79,7 +79,7 @@ Terraform projects with `domain_name` automatically run `mise retire` on main ev
 Try `mise retire --dry-run` before merging. Manual runs of act with `retire` selected default
 to a dry run. The runner needs the same backend and Cloudflare credentials as deploy.
 
-Use `TF_WORKSPACE=main tofu workspace list` in the Terraform directory to see all workspaces.
+Use `mise tact workspace "$(mise cona)" main list` to see all workspaces.
 Retirement requires a GitHub Actions deployment at least seven days old that matches a
 same-repository PR head.
 An open PR qualifies if the branch still points to that commit. A closed PR qualifies once its
