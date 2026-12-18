@@ -162,6 +162,7 @@ mise install  # .venv, node_modules, and mise shims
 diffstat
 gh
 gh stack link  # CCW workaround: gh api repos/{owner}/{repo}/stacks -F 'pull_requests[]=1' ...
+git diff --stat
 git restore
 git switch
 mise gh-pr-edit body 1 LEASE < body.md  # or title; LEASE from gh-pr-read
