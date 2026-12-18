@@ -587,6 +587,14 @@ set -o errexit -o nounset -o pipefail
 [[ ${GITHUB_HEAD_REF:-} ]] || exec mise tact plan "$@"
 plan_comment=$(mktemp)
 trap 'rm -f "$plan_comment"' EXIT
+runs="repos/$GITHUB_REPOSITORY/actions/workflows/act.yaml/runs?branch=main&event=push"
+if [[ $(gh api "$runs" --jq '.workflow_runs | any(.status != "completed")') == true ]]; then
+    # .github/workflows/replan.yaml reruns this job once main finishes applying
+    printf '### OpenTofu plan against %s\n\nDeferred until `main` finishes applying\n' \
+        "${*:-default}" > "$plan_comment"
+    gh pr comment "$GITHUB_HEAD_REF" --create-if-none --edit-last --body-file "$plan_comment"
+    exit
+fi
 plan_status=0
 printf '### OpenTofu plan against %s\n\n```tf\n' "${*:-default}" > "$plan_comment"
 plan_output=$(NO_COLOR=1 TF_CLI_ARGS=-no-color mise tact plan "$@" 2>&1) || plan_status=$?
