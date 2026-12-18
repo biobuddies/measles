@@ -1,4 +1,4 @@
-"""Test the Measles Cookiecutter extension."""
+"""Test the Meek Cookiecutter extension."""
 
 from collections.abc import Callable
 from os import environ
@@ -7,8 +7,8 @@ from subprocess import check_call
 
 from pytest import CaptureFixture, MonkeyPatch, fixture, raises
 
-import measles
-from measles.djlint_hash_jinja import curly, hashed, main, translate
+import meek
+from meek.djlint_hash_jinja import curly, hashed, main, translate
 
 MISSING = object()
 
@@ -16,7 +16,7 @@ MISSING = object()
 @fixture
 def precise_environment(monkeypatch: MonkeyPatch) -> Callable[..., None]:
     def inner(**kwargs: str) -> None:
-        monkeypatch.setattr(measles, 'workdir', Path(kwargs.pop('PWD', '.')))
+        monkeypatch.setattr(meek, 'workdir', Path(kwargs.pop('PWD', '.')))
         for key, value in (
             dict.fromkeys(
                 ('CONA', 'GITHUB_REPOSITORY', 'GITHUB_REPOSITORY_OWNER', 'ORGN', 'VIRTUAL_ENV'),
@@ -37,21 +37,21 @@ def test_cona_eponymous(
 ):
     monkeypatch.chdir(tmp_path)
     precise_environment(
-        CONA='measles',
+        CONA='meek',
         GITHUB_REPOSITORY='ton/wriggle',
         VIRTUAL_ENV=str(tmp_path / 'wriggle' / '.venv'),
     )
 
-    assert measles.cona() == 'measles'
+    assert meek.cona() == 'meek'
 
 
 def test_cona_uses_github_repository(
     monkeypatch: MonkeyPatch, tmp_path: Path, precise_environment: Callable[..., None]
 ):
     monkeypatch.chdir(tmp_path)
-    precise_environment(GITHUB_REPOSITORY='biobuddies/measles')
+    precise_environment(GITHUB_REPOSITORY='biobuddies/meek')
 
-    assert measles.cona() == 'measles'
+    assert meek.cona() == 'meek'
 
 
 def test_cona_uses_git_remote(
@@ -63,10 +63,10 @@ def test_cona_uses_git_remote(
     monkeypatch.chdir(repository)
     precise_environment()
     monkeypatch.setattr(
-        measles, 'check_output', lambda *_, **__: b'https://github.com/biobuddies/wriggle.git\n'
+        meek, 'check_output', lambda *_, **__: b'https://github.com/biobuddies/wriggle.git\n'
     )
 
-    assert measles.cona() == 'wriggle'
+    assert meek.cona() == 'wriggle'
 
 
 def test_cona_uses_git_remote_in_worktree(
@@ -78,16 +78,16 @@ def test_cona_uses_git_remote_in_worktree(
     monkeypatch.chdir(repository)
     precise_environment()
     monkeypatch.setattr(
-        measles, 'check_output', lambda *_, **__: b'git@github.com:biobuddies/wriggle.git\n'
+        meek, 'check_output', lambda *_, **__: b'git@github.com:biobuddies/wriggle.git\n'
     )
 
-    assert measles.cona() == 'wriggle'
+    assert meek.cona() == 'wriggle'
 
 
 def test_cona_orgn_follow_pwd_out_of_template(
     monkeypatch: MonkeyPatch, tmp_path: Path, precise_environment: Callable[..., None]
 ):
-    for name, remote in (('template', 'measles'), ('downstream', 'wriggle')):
+    for name, remote in (('template', 'meek'), ('downstream', 'wriggle')):
         check_call(['git', 'init', '--quiet', tmp_path / name])
         check_call([
             'git',
@@ -101,17 +101,17 @@ def test_cona_orgn_follow_pwd_out_of_template(
     monkeypatch.chdir(tmp_path / 'template')
     precise_environment(PWD=str(tmp_path / 'downstream'))
 
-    assert (measles.cona(), measles.orgn()) == ('wriggle', 'biobuddies')
+    assert (meek.cona(), meek.orgn()) == ('wriggle', 'biobuddies')
 
 
 def test_cona_virtual_env(
     monkeypatch: MonkeyPatch, tmp_path: Path, precise_environment: Callable[..., None]
 ):
     monkeypatch.chdir(tmp_path)
-    precise_environment(VIRTUAL_ENV=str(tmp_path / 'measles' / '.venv'))
+    precise_environment(VIRTUAL_ENV=str(tmp_path / 'meek' / '.venv'))
 
     assert not (tmp_path / '.git').exists()
-    assert measles.cona() == 'measles'
+    assert meek.cona() == 'meek'
 
 
 def test_cona_current_working_directory(
@@ -122,12 +122,12 @@ def test_cona_current_working_directory(
     monkeypatch.chdir(current_working_directory)
     precise_environment()
 
-    assert measles.cona() == 'wriggle'
+    assert meek.cona() == 'wriggle'
 
 
 def test_cona_fqdn(precise_environment: Callable[..., None]):
     precise_environment(CONA='fqdn')
-    assert measles.cona() == 'fqdn'
+    assert meek.cona() == 'fqdn'
 
 
 def test_cona_rejects_bad_characters(
@@ -137,7 +137,7 @@ def test_cona_rejects_bad_characters(
     precise_environment(CONA='bad name')
 
     with raises(ValueError, match=r"^Unexpected CONA characters: 'bad name'$"):
-        measles.cona()
+        meek.cona()
 
 
 def test_orgn_eponymous(
@@ -146,7 +146,7 @@ def test_orgn_eponymous(
     monkeypatch.chdir(tmp_path)
     precise_environment(GITHUB_REPOSITORY_OWNER='ton', ORGN='biobuddies')
 
-    assert measles.orgn() == 'biobuddies'
+    assert meek.orgn() == 'biobuddies'
 
 
 def test_orgn_github_repository_owner(
@@ -155,7 +155,7 @@ def test_orgn_github_repository_owner(
     monkeypatch.chdir(tmp_path)
     precise_environment(GITHUB_REPOSITORY_OWNER='biobuddies')
 
-    assert measles.orgn() == 'biobuddies'
+    assert meek.orgn() == 'biobuddies'
 
 
 def test_orgn_uses_git_remote(
@@ -167,10 +167,10 @@ def test_orgn_uses_git_remote(
     monkeypatch.chdir(repository)
     precise_environment()
     monkeypatch.setattr(
-        measles, 'check_output', lambda *_, **__: b'git@github.com:biobuddies/wriggle.git\n'
+        meek, 'check_output', lambda *_, **__: b'git@github.com:biobuddies/wriggle.git\n'
     )
 
-    assert measles.orgn() == 'biobuddies'
+    assert meek.orgn() == 'biobuddies'
 
 
 def test_orgn_unknown(
@@ -179,7 +179,7 @@ def test_orgn_unknown(
     monkeypatch.chdir(tmp_path)
     precise_environment()
 
-    assert measles.orgn() == 'github-organization-unknown'
+    assert meek.orgn() == 'github-organization-unknown'
 
 
 def test_orgn_rejects_bad_characters(
@@ -189,14 +189,14 @@ def test_orgn_rejects_bad_characters(
     precise_environment(ORGN='bad name')
 
     with raises(ValueError, match=r"^Unexpected ORGN characters: 'bad name'$"):
-        measles.orgn()
+        meek.orgn()
 
 
 def test_tabr_rejects_bad_characters(precise_environment: Callable[..., None]):
     precise_environment(TABR='bad name')
 
     with raises(ValueError, match=r"^Unexpected TABR characters: 'bad name'$"):
-        measles.tabr()
+        meek.tabr()
 
 
 def test_djlint_hash_jinja(capsys: CaptureFixture[str], tmp_path: Path):

@@ -18,7 +18,7 @@ from django.template import Context, Engine
 from jinja2 import Environment, FileSystemLoader
 from pytest import mark
 
-from measles import hash_jinja
+from meek import hash_jinja
 
 TEMPLATE_PATHS = tuple(sorted(Path(__file__).parent.glob('*/1-unformatted-template.*')))
 CONTEXT = {

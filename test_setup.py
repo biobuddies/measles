@@ -5,7 +5,7 @@ from subprocess import check_call
 
 
 def test_workspace_setup(tmp_path: Path):
-    repository = tmp_path / 'measles'
+    repository = tmp_path / 'meek'
     check_call(['git', 'init', '--initial-branch=main', repository])
     (repository / '.config').mkdir()
     setup = repository / '.config/setup.bash'
@@ -26,7 +26,7 @@ def test_workspace_setup(tmp_path: Path):
     assert not workspace.is_symlink()
     check_call(['sh', '-c', codex], cwd=tmp_path, env=environment)
     assert workspace.samefile(instructions)
-    assert (home / 'code/measles').samefile(repository)
+    assert (home / 'code/meek').samefile(repository)
 
     log = tmp_path / 'setup.log'
     assert ' caller=.config/setup.bash ' in log.read_text()
@@ -39,7 +39,7 @@ def test_workspace_setup(tmp_path: Path):
     copy('.claude/hooks/session-start.sh', repository / '.claude/hooks')
     settings = copy('.claude/settings.json', repository / '.claude')
     environment.update(CLAUDE_CODE_REMOTE='true', CLAUDE_PROJECT_DIR=str(repository))
-    hook = 'measles/.claude/hooks/session-start.sh'
+    hook = 'meek/.claude/hooks/session-start.sh'
     check_call(['bash', hook], cwd=tmp_path, env=environment)
     assert f' caller={hook} ' in log.read_text()
     assert (home / '.claude/settings.json').samefile(settings)
