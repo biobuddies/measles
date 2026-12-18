@@ -102,6 +102,9 @@ jobs:
         needs: [check, test]
         if: needs.check.outputs.committed != 'true'
         permissions:
+            #% if 'terraform' in cookiecutter.languages.lower().split(',') %#
+            actions: read
+            #% endif %#
             contents: write
             #% if 'terraform' in cookiecutter.languages.lower().split(',') %#
             pull-requests: write

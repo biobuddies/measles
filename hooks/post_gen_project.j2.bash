@@ -16,6 +16,9 @@ touch "$module/py.typed"
 {% else %}
 rm -f MANIFEST.in pypi_compatible_build.py
 {% endif %}
+{% if 'terraform' not in cookiecutter.languages | lower %}
+rm -f .github/workflows/replan.yaml
+{% endif %}
 # https://developers.openai.com/codex/guides/agents-md
 # https://forgecode.dev/docs/custom-rules/
 ln -sf CONTRIBUTING.md AGENTS.md
