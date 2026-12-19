@@ -129,7 +129,7 @@ hash_jinja: dict[str, Any] = {
 }
 
 
-class Measles(Extension):
+class Meek(Extension):
     """Set globals."""
 
     def __init__(self, environment: Environment) -> None:

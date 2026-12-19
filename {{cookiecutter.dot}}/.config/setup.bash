@@ -18,9 +18,9 @@ fi
 caller=${1:-.config/setup.bash}
 echo "Start $(datetimez) host=$host caller=$caller launch=$launch checkout=$toplevel"
 # Workspace symlinks tested in Codex Cloud on 2026-12-13.
-if [[ $launch/measles == "$toplevel" ]]; then
+if [[ $launch/meek == "$toplevel" ]]; then
     ln --force --no-target-directory --symbolic "$launch" "$HOME/code"
-    ln --force --no-dereference --symbolic measles/AGENTS.md AGENTS.md
+    ln --force --no-dereference --symbolic meek/AGENTS.md AGENTS.md
 fi
 cd "$toplevel"
 # See also mise check-branch and CONTRIBUTING.md

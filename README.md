@@ -1,4 +1,4 @@
-# Measles
+# Meek
 
 Continuous [cookiecutter](https://github.com/cookiecutter/cookiecutter) featuring
 [mise](https://github.com/jdx/mise).
@@ -13,7 +13,7 @@ default_context:
 EOF
 mise use --global uv@latest
 uv tool run cookiecutter --config-file .cookiecutter.yaml --no-input --overwrite-if-exists \
-    https://github.com/biobuddies/measles.git
+    https://github.com/biobuddies/meek.git
 mise trust --yes
 mise install
 mise pre-commit-all
@@ -33,7 +33,7 @@ for relative paths from the repository root to `.config/autoformat-excludes` lik
 ## Jinja Templates
 
 Templates live in `{{cookiecutter.dot}}/`, which renders to `.`: cookiecutter assumes templates
-render into a codename folder, but measles renders into the repository root.
+render into a codename folder, but meek renders into the repository root.
 
 Each file ends with its final suffix, so editors offering one syntax highlighter pick the final
 form's. An infix marks the template syntax:
@@ -42,7 +42,7 @@ form's. An infix marks the template syntax:
 - `.hj.` for Hash Jinja, such as `act.hj.yaml`, which hides Jinja in YAML comments so `prettier`
   can autoformat the template
 
-Hash Jinja configuration, from `measles/__init__.py`:
+Hash Jinja configuration, from `meek/__init__.py`:
 
 ```python
 hash_jinja = {
@@ -103,7 +103,7 @@ flowchart TD
 
 ## Agent Sandboxes
 
-Always include Measles in multi-repository sessions.
+Always include Meek in multi-repository sessions.
 
 ### Codex Cloud
 
@@ -117,16 +117,16 @@ export UV_SYSTEM_CERTS=true
 if [ -f .config/setup.bash ]; then
     exec bash .config/setup.bash
 fi
-exec bash measles/.config/setup.bash
+exec bash meek/.config/setup.bash
 ```
 
 In a multi-repo session, setup links `$HOME/code` to the workspace and `AGENTS.md` to
-`measles/AGENTS.md`.
+`meek/AGENTS.md`.
 
 ### Claude Code on the web
 
 ```sh
-grep -qs 'setup\.bash' .claude/hooks/session-start.sh || bash measles/.config/setup.bash
+grep -qs 'setup\.bash' .claude/hooks/session-start.sh || bash meek/.config/setup.bash
 ```
 
 The session start hook handles a single checkout. The fallback runs from the workspace root.

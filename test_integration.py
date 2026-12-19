@@ -111,7 +111,7 @@ def readme_bootstrap(tmp_path: Path) -> Callable[..., tuple[Path, Callable[..., 
     )
     if tag_or_branch != 'main':
         template = quote(str(repository))
-        commands = commands.replace('https://github.com/biobuddies/measles.git', template).replace(
+        commands = commands.replace('https://github.com/biobuddies/meek.git', template).replace(
             'mise pre-commit-all', f'mise pre-commit-all --edit {template}'
         )
 

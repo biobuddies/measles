@@ -18,13 +18,13 @@ from urllib.error import HTTPError
 from jinja2 import Environment
 from pytest import CaptureFixture, MonkeyPatch, fail, fixture, mark, raises
 
-import measles
+import meek
 
 # Four Letter AbbreviatioNs (FLANs)
 
 
 def test_four_letter_abbreviations():
-    assert check_output(['mise', 'cona'], env={**environ, 'CONA': 'another-repo'}) == b'measles\n'
+    assert check_output(['mise', 'cona'], env={**environ, 'CONA': 'another-repo'}) == b'meek\n'
 
     assert check_output(['mise', 'envi']) == b'github\n' if getenv('GITHUB_ACTIONS') else b'local\n'
 
@@ -175,7 +175,7 @@ def test_checkout(tmp_path: Path):
     ]['run']
     write_mock_executable(tmp_path / 'mise', 'echo $ENVI')
     git = ['git', '-c', 'user.email=test@example.com', '-c', 'user.name=Test']
-    for repository in ('org/required', 'org/extra', 'org/nested', 'biobuddies/measles'):
+    for repository in ('org/required', 'org/extra', 'org/nested', 'biobuddies/meek'):
         source = tmp_path / 'source' / repository
         check_call(['git', 'init', '--initial-branch=main', str(source)])
         for version in ('v2026.40.3', 'main'):
@@ -204,15 +204,15 @@ def test_checkout(tmp_path: Path):
         'HOME': str(tmp_path / 'home dir'),
         'PATH': f'{tmp_path}:{environ["PATH"]}',
     }
-    command = [sys.executable, '-c', checkout, 'org/extra@v2026.40.3', 'measles']
+    command = [sys.executable, '-c', checkout, 'org/extra@v2026.40.3', 'meek']
 
     check_call(command, cwd=work, env=environment)
     assert (work.parent / 'required' / 'version').read_text() == 'main'
     assert (work.parent / 'extra' / 'version').read_text() == 'v2026.40.3'
-    assert (work.parent / 'measles' / 'version').read_text() == 'main'
+    assert (work.parent / 'meek' / 'version').read_text() == 'main'
     code = tmp_path / 'home dir' / 'code'
     assert {path.name: path.resolve() for path in code.iterdir()} == {
-        name: work.parent / name for name in ('downstream', 'extra', 'measles', 'required')
+        name: work.parent / name for name in ('downstream', 'extra', 'meek', 'required')
     }
 
     (work.parent / 'required' / 'version').write_text('local work')
@@ -261,35 +261,35 @@ def test_tabr_prefers_latest_tag(tmp_path: Path):
     'case',
     (
         # Upstream, local, feature branch, files
-        ('measles', {}, 'fix-something-in-measles', [], '.'),
+        ('meek', {}, 'fix-something-in-meek', [], '.'),
         # Upstream, GitHub Actions, feature branch, files
         # mise tabr uses GITHUB_HEAD_REF
         (
-            'measles',
-            {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKSPACE': '/home/runner/work/measles/measles'},
-            'fix-something-in-measles',
+            'meek',
+            {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKSPACE': '/home/runner/work/meek/meek'},
+            'fix-something-in-meek',
             [],
             '.',
         ),
         # Upstream, GitHub Actions, main branch, HTTPS
         (
-            'measles',
-            {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKSPACE': '/home/runner/work/measles/measles'},
+            'meek',
+            {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKSPACE': '/home/runner/work/meek/meek'},
             'main',
             [],
-            'https://github.com/biobuddies/measles.git',
+            'https://github.com/biobuddies/meek.git',
         ),
         # Downstream, local, files
-        ('speedrun', {}, 'downstream-feature', ['--edit'], str(Path.home() / 'code' / 'measles')),
+        ('speedrun', {}, 'downstream-feature', ['--edit'], str(Path.home() / 'code' / 'meek')),
         # Downstream, local, HTTPS
-        ('speedrun', {}, 'downstream-feature', [], 'https://github.com/biobuddies/measles.git'),
+        ('speedrun', {}, 'downstream-feature', [], 'https://github.com/biobuddies/meek.git'),
         # Downstream, GitHub Actions, HTTPS
         (
             'speedrun',
             {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKSPACE': '/home/runner/work/speedrun/speedrun'},
             'downstream-feature',
             [],
-            'https://github.com/biobuddies/measles.git',
+            'https://github.com/biobuddies/meek.git',
         ),
     ),
 )
@@ -406,8 +406,7 @@ def test_build(tmp_path: Path, docker_files: tuple[str, ...]):
         'uv build',
         'uv publish --dry-run dist/package-1.tar.gz dist/package-1.whl',
         'uv tool run twine check --strict dist/package-1.tar.gz dist/package-1.whl',
-        f'uv tool run --directory dist --from {tmp_path}/dist/package-1.whl'
-        ' python -c import measles',
+        f'uv tool run --directory dist --from {tmp_path}/dist/package-1.whl python -c import meek',
         *(('docker compose --progress=plain build --pull',) if len(docker_files) == 2 else ()),
     ]
 
@@ -695,14 +694,12 @@ def gitignore_request(monkeypatch: MonkeyPatch) -> SimpleNamespace:
         captured_request.request = url
         return BytesIO(b'/site\n')
 
-    monkeypatch.setattr(measles, 'urlopen', inner)
+    monkeypatch.setattr(meek, 'urlopen', inner)
     return captured_request
 
 
 def test_gitignore_no_sed_substitution(gitignore_request: SimpleNamespace):
-    assert (
-        measles.gitignore('Python') == '# Python=c9490a532095e6a3836919652bd5b05851b9df60\n/site\n'
-    )
+    assert meek.gitignore('Python') == '# Python=c9490a532095e6a3836919652bd5b05851b9df60\n/site\n'
     assert (
         gitignore_request.request
         == 'https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore'
@@ -714,7 +711,7 @@ def test_gitignore_sed_substitution(monkeypatch: MonkeyPatch, tmp_path: Path):
     (tmp_path / '.gitignore.sed').write_text('s,^/site$,/site/ton/,\n')
     monkeypatch.chdir(tmp_path)
 
-    assert measles.gitignore('Python').endswith('\n/site/ton/\n')
+    assert meek.gitignore('Python').endswith('\n/site/ton/\n')
 
 
 def raise_http_error(_: Any) -> Any:
@@ -735,11 +732,11 @@ def test_gitignore_fallback_on_http_error(monkeypatch: MonkeyPatch, capsys: Capt
             return existing_gitignore
         raise AssertionError(path)
 
-    monkeypatch.setattr(measles.Path, 'read_text', inner)
-    monkeypatch.setattr(measles, 'stderr', sys.stderr)
-    monkeypatch.setattr(measles, 'urlopen', raise_http_error)
+    monkeypatch.setattr(meek.Path, 'read_text', inner)
+    monkeypatch.setattr(meek, 'stderr', sys.stderr)
+    monkeypatch.setattr(meek, 'urlopen', raise_http_error)
 
-    result = measles.gitignore('Node,Python')
+    result = meek.gitignore('Node,Python')
     captured = capsys.readouterr()
 
     assert result == '# Node=01d\n# Python=f00d\n# Logs\nlogs\n'
@@ -796,7 +793,7 @@ def test_rust_tool(languages: str, has_rust: bool):
     ) == has_rust
 
 
-@mark.parametrize('terraform', (False, True), ids=('measles', 'terraform-template'))
+@mark.parametrize('terraform', (False, True), ids=('meek', 'terraform-template'))
 def test_mise_postinstall_is_posix(terraform: bool):
     root = Path(__file__).parent
     if terraform:
